@@ -14,18 +14,25 @@ const firebaseConfig: FirebaseOptions = {
 
 // Initialize Firebase
 let app;
-if (getApps().length === 0) {
-  if (!firebaseConfig.apiKey) {
-    console.error('Firebase API key is missing. Please check your environment variables.');
-    // You could return a mock app here or throw an error depending on desired behavior
-    // For now, we'll let it fail during initialization if the key is missing.
-    app = initializeApp(firebaseConfig);
-  } else {
-    app = initializeApp(firebaseConfig);
-  }
-} else {
-  app = getApp();
+
+function initializeFirebase() {
+    if (getApps().length > 0) {
+        return getApp();
+    }
+
+    const requiredKeys: (keyof FirebaseOptions)[] = ['apiKey', 'authDomain', 'projectId'];
+    const missingKeys = requiredKeys.filter(key => !firebaseConfig[key]);
+
+    if (missingKeys.length > 0) {
+        console.error(`Firebase config is missing the following keys: ${missingKeys.join(', ')}. Please check your .env.local file.`);
+        // Return a mock app to prevent crashing, services will fail gracefully
+        return initializeApp({ apiKey: "mock-key", authDomain: "mock.firebaseapp.com", projectId: "mock-project" });
+    }
+    
+    return initializeApp(firebaseConfig);
 }
+
+app = initializeFirebase();
 
 const auth = getAuth(app);
 const db = getFirestore(app);

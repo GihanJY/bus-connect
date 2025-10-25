@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { app } from '@/lib/firebase';
 
 interface ProfileFormProps {
   user: User;
@@ -37,8 +38,8 @@ const ProfileForm = ({ user }: ProfileFormProps) => {
     if (!newImage) return;
 
     setIsUploading(true);
-    const auth = getAuth();
-    const storage = getStorage();
+    const auth = getAuth(app);
+    const storage = getStorage(app);
     const filePath = `profile_images/${user.uid}/${newImage.name}`;
     const storageRef = ref(storage, filePath);
 

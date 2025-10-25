@@ -25,12 +25,12 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 const AuthButton = () => {
   const { user, loading } = useAuth();
   const router = useRouter();
-  const auth = getAuth();
   const defaultAvatar = PlaceHolderImages.find(p => p.id === 'default-avatar')?.imageUrl;
 
   const handleLogin = async () => {
-    const provider = new GoogleAuthProvider();
     try {
+      const auth = getAuth();
+      const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
       router.refresh();
     } catch (error) {
@@ -40,6 +40,7 @@ const AuthButton = () => {
 
   const handleLogout = async () => {
     try {
+      const auth = getAuth();
       await signOut(auth);
       router.push('/');
     } catch (error) {
